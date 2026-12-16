@@ -8,6 +8,8 @@ services:
             VITE_API_URL: http://localhost:4000/api
         depends_on:
             - api
+        networks:
+            - td4-net
 
     api:
         container_name: app-api
@@ -19,6 +21,8 @@ services:
         depends_on:
             database:
                 condition: service_healthy
+        networks:
+            - td4-net
 
     database:
         container_name: app-database
@@ -30,7 +34,7 @@ services:
         volumes:
             - td4-mysql-data:/var/lib/mysql
         networks:
-            default:
+            td4-net:
                 aliases:
                     - td4-mysql
         healthcheck:
@@ -41,4 +45,8 @@ services:
 
 volumes:
     td4-mysql-data:
+        external: true
+
+networks:
+    td4-net:
         external: true
