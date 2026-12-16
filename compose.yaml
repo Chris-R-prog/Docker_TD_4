@@ -1,0 +1,44 @@
+services:
+    web:
+        container_name: app-web
+        build: ./Pong-front
+        ports:
+            - "127.0.0.1:3000:3000"
+        environment:
+            VITE_API_URL: http://localhost:4000/api
+        depends_on:
+            - api
+
+    api:
+        container_name: app-api
+        build: ./Pong-back
+        ports:
+            - "127.0.0.1:4000:4000"
+        env_file:
+            - ./Pong-back/.env
+        depends_on:
+            database:
+                condition: service_healthy
+
+    database:
+        container_name: app-database
+        image: mysql:8.4
+        ports:
+            - "127.0.0.1:3306:3306"
+        environment:
+            MYSQL_DATABASE: tdDocker
+        volumes:
+            - td4-mysql-data:/var/lib/mysql
+        networks:
+            default:
+                aliases:
+                    - td4-mysql
+        healthcheck:
+            test: ["CMD", "mysqladmin", "--silent", "--host=127.0.0.1", "ping"]
+            interval: 5s
+            timeout: 3s
+            retries: 12
+
+volumes:
+    td4-mysql-data:
+        external: true
